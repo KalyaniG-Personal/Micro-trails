@@ -4,7 +4,8 @@
 
 Micro-Trials is a free web tool that lets any K–12 teacher run a fair, small-scale experiment to test whether an AI tool really helps students learn, and whether students keep their own thinking (agency) while using it.
 
-**Live demo:** `https://<your-username>.github.io/<repo-name>/`
+**Live demo:** https://kalyanig-personal.github.io/Micro-trails/
+**Living 3D classroom:** https://kalyanig-personal.github.io/Micro-trails/classroom.html
 (Open the demo trial to see a full result immediately.)
 
 ---
@@ -57,6 +58,44 @@ Based on the framework *"From mission control to the classroom: Three things to 
 
 Claude is used only to **draft content** (matched quizzes, planted-error items, plain-language summaries), never to compute results.
 
+## Living 3D classroom (`classroom.html`)
+
+An interactive 3D classroom where a **teacher agent** runs a live Micro-Trial with **student agents** on **real math word problems**, so you can watch the protocol in action and test whether Micro-Trials finds the truth.
+
+**What happens in the room**
+- Students take AI-off quizzes problem by problem (progress and scores float above their heads), practice with or without the AI tutor, raise their hands when stuck, chat between activities, and face a planted AI error.
+- The whiteboard shows live per-problem results, the planted AI answer, pop-quiz tallies and, at the end, the evidence card. A wall clock runs through the school day.
+- **You can step in:** click any student and choose "Ask a question" (AI-off), ask a random student, or give the whole class a one-problem pop quiz.
+
+**The agents**
+- **Teacher agent:** a rule-based planning agent (perceive → decide → act) that runs in the browser with no AI service. Her priorities are your requests first, then raised hands, then observation rounds. She speaks only in verbatim teacher moves from MathDial, chosen by situation: openers, praise, corrective "telling", or guiding "focus" and "probing" moves. Coaching mode favors guiding moves and agency routines.
+- **Student agents:** hidden ability, reliance on AI and skepticism drive their behavior. Each answers each real problem with a probability set by their skill and the problem's number of solution steps (a logistic item-response model).
+
+**What is real and what is simulated**
+- **Real data:** 72 MathDial word problems (from GSM8K), their correct first steps, real incorrect student solutions (used as the planted AI errors and as wrong answers), and verbatim teacher moves with their MathDial labels.
+- **Simulated:** the students, their traits, behavior and scores.
+
+**Reports:** a protocol checklist, the evidence card and agency panel, teacher talk-move counts (share of guiding moves), raised hands answered, your AI-off checks, pop quizzes, and a check against the hidden truth. A stress test runs 40 classrooms instantly, and the "Data & references" tab lists every source plus the full Campus data catalog.
+
+### Data sources
+
+Datasets were found through the **Campus data** catalog for the AI in Education Hackathon: https://campusdata.online/#/datasets
+
+| Dataset | How it is used | License | Source |
+|---|---|---|---|
+| **MathDial** | Problems, correct first steps, real incorrect solutions (planted errors), verbatim teacher moves | CC BY 4.0 | https://github.com/eth-nlped/mathdial |
+| **GSM8K** | Original source of the MathDial word problems | MIT | https://github.com/openai/grade-school-math |
+| **Education Dialogue** (Google Research) | Two teacher probing questions from the catalog's sample rows | See repository | https://github.com/google-research-datasets/education-dialogue |
+| **EdNet KT1** | Catalog sample rows (47–67 s per answer) set the average answer time; illustrative only | CC BY-NC 4.0 | https://github.com/riiid/ednet |
+| **ASSISTments** skill-builder | Catalog sample rows (attempt counts) set "attempts before correct"; illustrative only | Public use (per catalog) | https://www.assistments.org/ |
+
+**Dataset citations**
+- Macina, J., Daheim, N., Chowdhury, S., Sinha, T., Kapur, M., Gurevych, I., & Sachan, M. (2023). MathDial: A Dialogue Tutoring Dataset with Rich Pedagogical Properties Grounded in Math Reasoning Problems. *Findings of EMNLP 2023*, 5602–5621.
+- Cobbe, K., et al. (2021). Training Verifiers to Solve Math Word Problems. arXiv:2110.14168.
+- Choi, Y., et al. (2020). EdNet: A Large-Scale Hierarchical Dataset in Education. *AIED 2020*.
+- Heffernan, N. T., & Heffernan, C. L. (2014). The ASSISTments Ecosystem. *International Journal of Artificial Intelligence in Education, 24*(4), 470–497.
+- Rasch, G. (1960). *Probabilistic Models for Some Intelligence and Attainment Tests* (item-response model).
+
 ## Using Claude without an API key
 
 The site has no server and needs no API key. Wherever AI helps, the app shows a ready-made prompt:
@@ -84,19 +123,20 @@ The site has no server and needs no API key. Wherever AI helps, the app shows a 
 
 ## Run it or deploy it
 
-Micro-Trials is a single `index.html` file with no build step and no dependencies to install.
+Micro-Trials is two static HTML files with no build step and nothing to install. `classroom.html` loads Three.js from a CDN, so it needs an internet connection.
 
 - **Locally:** download `index.html` and open it in a browser.
 - **GitHub Pages:**
-  1. Put `index.html` in the root of a public repository.
+  1. Put `index.html` and `classroom.html` in the root of a public repository.
   2. Go to **Settings → Pages**, choose branch **main** and folder **/(root)**, and save.
   3. After about a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
 
 ## Project structure
 
 ```
-index.html   The whole app: HTML, CSS and JavaScript in one file
-README.md    This file
+index.html       The teacher app: HTML, CSS and JavaScript in one file
+classroom.html   Living 3D classroom: teacher agent, student agents, real MathDial problems (uses Three.js from a CDN)
+README.md        This file
 ```
 
 ## Related work
@@ -116,6 +156,8 @@ Micro-Trials builds on earlier platforms that made classroom experiments easier:
 - Bastani, H., et al. (2025). Generative AI without guardrails can harm learning.
 - DerSimonian, R., & Laird, N. (1986). Meta-analysis in clinical trials. *Controlled Clinical Trials.*
 - Motz, B., et al. (2023). Terracotta: A tool for conducting experimental research on student learning. *Behavior Research Methods.*
+- Macina, J., et al. (2023). MathDial (see Data sources above).
+- Three.js (r128), MIT License: https://threejs.org
 
 ## Roadmap
 
