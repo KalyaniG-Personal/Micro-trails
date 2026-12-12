@@ -5,7 +5,7 @@
 Micro-Trials is a free web tool that lets any K–12 teacher run a fair, small-scale experiment to test whether an AI tool really helps students learn, and whether students keep their own thinking (agency) while using it.
 
 **Live demo:** https://kalyanig-personal.github.io/Micro-trails/
-**Living 3D classroom:** [https://mathdial-classroom-quest.lovable.app](https://kalyanig-personal.github.io/Micro-trails/classroom.html]
+**Living 3D classroom:** [https://kalyanig-personal.github.io/Micro-trails/classroom.html]
 (Open the demo trial to see a full result immediately.)
 
 ---
