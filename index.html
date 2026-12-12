@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Micro-Trials</title>
+<meta name="description" content="Micro-Trials helps K-12 teachers run small, fair classroom experiments to test whether an AI education tool really improves learning, measured with AI-off quizzes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#555,#a8a8a8);--line:light-dark(#e3e3e3,#2a2a2a);--card:light-dark(#f6f6f6,#151515);--fb:light-dark(#b8f5d0,#000);--fi:light-dark(#0b0b0b,#b8f5d0);--mint:#b8f5d0;--warn:light-dark(#a33a00,#ffb27a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:21px}
+a{color:inherit}p{max-width:70ch}small,.mut{color:var(--mut)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+:focus-visible{outline:3px solid #19a35b;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding:28px 16px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.top,.noprint{display:none!important}main>section:not(#v-trial){display:none}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;max-width:1240px;margin:auto;padding:8px 16px}
+.brand{font:700 21px "Space Grotesk",sans-serif;text-decoration:none;margin-right:auto}
+.top nav{display:flex;flex-wrap:wrap;gap:2px}
+.top nav a{text-decoration:none;padding:0 14px;min-height:44px;border-radius:999px;display:inline-flex;align-items:center;font-weight:500}
+.top nav a[aria-current]{background:var(--fb);color:var(--fi)}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="#trials">Micro-Trials</a>
+  <nav>
+    <a href="#trials">My trials</a><a href="#new">New trial</a><a href="#map">Evidence map</a><a href="#method">Method</a>
+  </nav>
+</div></header>
+
+<main>
+
+<!-- HOME -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.field{background:var(--fb);color:var(--fi);padding:56px max(16px,calc((100vw - 1240px)/2 + 16px)) 56px;padding-right:40px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.field p{font-size:18px;margin:0}.field .btn{background:var(--fi);color:var(--fb);border-color:var(--fi)}.field .ghost{background:transparent;color:var(--fi)}
+.preview{padding:40px max(16px,calc((100vw - 1240px)/2 + 16px)) 40px 40px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.field,.preview{padding:36px 16px}}
+.tlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tc{border:1.5px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.tc:hover{border-color:var(--ink)}.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1.5px solid var(--line);width:fit-content}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:1.5px solid var(--ink)}
+.steps4 div{padding:16px 16px 16px 0}.steps4 b{font:700 18px "Space Grotesk",sans-serif;display:block;margin-bottom:4px}
+</style>
+<section id="v-trials">
+  <div class="hero">
+    <div class="field">
+      <h1>Is this AI tool helping my students, and keeping them in charge?</h1>
+      <p>Run a fair test in your own classroom and measure the three signs of student agency: <strong>cognitive load</strong> (can they still think?), <strong>automation bias</strong> (do they still question the AI?) and <strong>skill preservation</strong> (can they do it without AI?).</p>
+      <div class="row"><a class="btn" href="#new">Start a trial</a><a class="btn ghost" href="#t-demo">Open the demo trial</a></div>
+    </div>
+    <div class="preview">
+      <small>Live demo result · fictional tool, simulated class</small>
+      <div id="heroCard"></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">My trials</h2>
+      <div class="row noprint"><button class="ghost" id="expAll">Export all (JSON)</button><label class="btn ghost" style="margin:0">Import<input type="file" id="impAll" accept=".json" hidden></label></div></div>
+    <p class="mut" id="saveNote">Trials are saved in this browser only. Use Export to back them up or move them to another device.</p>
+    <div class="tlist" id="tlist"></div>
+    <h2 style="margin-top:44px">How a micro-trial works</h2>
+    <div class="steps4">
+      <div><b>Ask</b>Pick the AI tool, the skill, and the grade.</div>
+      <div><b>Design</b>The wizard picks a fair design. Every student gets the tool at some point.</div>
+      <div><b>Run</b>AI-off quizzes, a 1-minute workload check, and one planted-error check per unit.</div>
+      <div><b>Decide</b>Get an evidence card with a Student Agency panel, and add it to the shared map.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WIZARD -->
+<style>
+.wz{max-width:860px}.prog{display:flex;gap:6px;margin:8px 0 24px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--ink)}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;font-weight:400;font-size:16px}
+.opt input{width:auto;margin-top:4px}.opt:has(input:checked){border-color:var(--ink);background:var(--card)}
+.rec{background:var(--fb);color:var(--fi);border-radius:14px;padding:18px;margin-top:18px}
+.secrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin:6px 0}
+.qcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.qi{margin:8px 0}.qi textarea{min-height:110px;font-size:15px}
+.navb{display:flex;justify-content:space-between;margin-top:28px;gap:10px;flex-wrap:wrap}
+.note{border-left:4px solid var(--ink);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:14px 0}
+</style>
+<section id="v-new" hidden><div class="wrap wz">
+  <h2>New trial</h2>
+  <div class="prog" id="prog"></div>
+  <div id="wbody"></div>
+  <div class="navb"><button class="ghost" id="wBack">Back</button><button id="wNext">Next</button></div>
+</div></section>
+
+<!-- TRIAL -->
+<style>
+.th{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px}
+.tl{display:grid;gap:8px;margin:10px 0 4px}.tlr{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr);gap:10px;align-items:center}
+.bars{display:flex;gap:4px}.bars i{font-style:normal;font-size:14px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line)}.bars i.on{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:13px;color:var(--mut);font-weight:600}
+td input{width:76px;padding:6px 8px}.blk{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:18px 0}
+.fl{list-style:none;padding:0;margin:10px 0}.fl li{padding:6px 0;border-bottom:1px solid var(--line)}
+.trl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.trl{grid-template-columns:1fr}}
+.sticky{position:sticky;top:76px}@media(max-width:900px){.sticky{position:static}}
+</style>
+<section id="v-trial" hidden><div class="wrap" id="tbody"></div></section>
+
+<!-- EVIDENCE CARD shared styles -->
+<style>
+.ec{border:1.5px solid var(--ink);border-radius:16px;padding:20px;background:var(--bg)}
+.ec header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.vb{padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.vb.up{background:var(--mint);color:#0b0b0b}.vb.dn{background:var(--warn);color:var(--bg)}.vb.mid{border:1.5px solid var(--ink)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 12px}.big strong{display:block;font:700 clamp(34px,4vw,46px)/1 "Space Grotesk",sans-serif}.big span{color:var(--mut);font-size:14px}
+.ib{position:relative;height:28px;background:var(--card);border-radius:6px}.ib .z{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed var(--mut)}
+.ib b{position:absolute;top:8px;height:12px;background:var(--mint);border:1.5px solid #0b0b0b;border-radius:6px}.ib em{position:absolute;top:3px;width:4px;height:22px;background:var(--ink);transform:translateX(-50%)}
+.ibl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:2px}
+.conf{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--card)}.conf ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.off{margin:12px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--warn)}.off b{color:var(--warn);display:block}
+.ns{padding-left:20px;margin:8px 0 0}.empty{color:var(--mut);border-style:dashed}
+.ag{margin:16px 0;border-top:1.5px solid var(--ink);padding-top:10px}.agh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}.agh b{font:700 18px "Space Grotesk",sans-serif}.agh span{color:var(--mut);font-size:14px}
+.agr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.agr small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1.5px solid var(--line);margin:2px 4px 2px 0}.chip.ok{background:var(--mint);color:#0b0b0b;border-color:#0b0b0b}.chip.watch{border-color:var(--ink)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.none{color:var(--mut)}
+.chips{margin-top:4px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.calc{margin-top:18px;padding:16px;border-radius:12px;background:var(--card)}.calc input[type=range]{accent-color:#19a35b}
+.probe{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--bg)}.probe p{margin:6px 0}
+@media(max-width:600px){.agr{grid-template-columns:1fr}}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:14px 0}.stat3 div{background:var(--card);border-radius:12px;padding:12px 14px}.stat3 strong{display:block;font:700 38px/1 "Space Grotesk",sans-serif}.stat3 span{color:var(--mut);font-size:14px}.stat3 div:first-child{background:var(--fb);color:var(--fi)}.stat3 div:first-child span{color:inherit}
+tr.hot td{background:light-dark(#fff3ec,#2a1408)}
+</style>
+
+<!-- MAP -->
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:16px 0 22px}
+.mt{border-top:1.5px solid var(--ink)}.mrow{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2fr) minmax(90px,.8fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow strong{font:700 19px "Space Grotesk",sans-serif;display:block}.mrow .v{font:700 22px "Space Grotesk",sans-serif;text-align:right}
+.forest{padding:6px 0 16px 0;border-bottom:1px solid var(--line)}.fr{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,2fr) minmax(90px,.8fr);gap:14px;align-items:center;font-size:14px;padding:3px 0}
+.fr .ib{height:18px}.fr .ib b{top:5px;height:8px}.fr .ib em{top:1px;height:16px;width:3px}.fr span:last-child{text-align:right;color:var(--mut)}
+.flag{color:var(--warn);font-size:13px;font-weight:600}
+@media(max-width:600px){.mrow,.fr{grid-template-columns:1fr}.mrow .v,.fr span:last-child{text-align:left}}
+</style>
+<section id="v-map" hidden><div class="wrap">
+  <h2>Evidence map: which AI tools help students learn?</h2>
+  <p>Each row pools classroom trials for one tool, weighting larger and more precise trials more (a random-effects meta-analysis). Effects are in quiz points (0–100 scale) on AI-off quizzes. Chips under each tool show average workload with the tool and how often students missed a planted AI error. Select a row to see each classroom.</p>
+  <p class="mut" id="mapNote"></p>
+  <div class="filters">
+    <div><label for="fS">Subject</label><select id="fS"></select></div>
+    <div><label for="fG">Grade band</label><select id="fG"><option value="">All grades</option><option value="e">Elementary (K–5)</option><option value="m">Middle (6–8)</option><option value="h">High (9–12)</option></select></div>
+    <div><label for="fSrc">Include</label><select id="fSrc"><option value="all">Sample + mine + imported</option><option value="real">Only mine + imported</option></select></div>
+  </div>
+  <div class="mt" id="mapRows"></div>
+  <div class="blk noprint">
+    <h3>Pool results with other teachers</h3>
+    <p>This site has no server, so evidence is shared as files. Export your results and send them to a coordinator, or import files other teachers send you.</p>
+    <div class="row"><button class="ghost" id="expEv">Export my evidence</button><label class="btn ghost" style="margin:0">Import evidence file<input type="file" id="impEv" accept=".json" hidden multiple></label><button class="ghost" id="clrEv">Clear imported</button></div>
+  </div>
+</div></section>
+
+<!-- METHOD -->
+<style>
+.cal{display:grid;gap:6px;margin:14px 0}.cr{display:grid;grid-template-columns:70px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:14px}
+.cb{position:relative;height:22px;background:var(--card);border-radius:5px}.cb i{position:absolute;left:0;top:0;bottom:0;background:var(--mint);border-right:2px solid #0b0b0b;border-radius:5px 0 0 5px}.cb em{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+</style>
+<section id="v-method" hidden><div class="wrap" style="max-width:900px">
+  <h2>How Micro-Trials works</h2>
+  <h3 style="margin-top:24px">The key idea: measure learning without AI</h3>
+  <p>AI tools can raise homework scores while lowering how much students actually learn, because the tool does the thinking. Micro-Trials always measures the outcome with short quizzes students take without AI. If homework scores go up much more than AI-off quiz scores, the evidence card flags it as possible <strong>offloading</strong>.</p>
+  <h3 style="margin-top:24px">Three things to measure about student agency</h3>
+  <p>Micro-Trials asks two questions: does the tool help learning, and are students still in charge? It measures three signs of agency, following the framework "From mission control to the classroom" presented at the Applied AI in Education Hackathon.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Factor</th><th>What it tells us</th><th>Warning sign</th><th>How we measure it</th></tr></thead><tbody>
+    <tr><td><b>1 · Cognitive load</b></td><td>Can the student still think and decide?</td><td>Lost, or idle, with the AI</td><td>Workload check after a session: either the full NASA-TLX (6 scales, unweighted "Raw TLX"; Hart &amp; Staveland, 1988) or a 1-minute 5-question student version adapted from it. Below 30/100 is flagged as possibly idle, above 70 as overloaded.</td></tr>
+    <tr><td><b>2 · Automation bias</b></td><td>Does the student still question the AI?</td><td>Accepting a wrong AI answer without noticing</td><td>One planted-error check per unit; the share of students who miss it (Parasuraman &amp; Manzey, 2010). 50% or more is flagged as low questioning.</td></tr>
+    <tr><td><b>3 · Skill preservation</b></td><td>Can the student still do it without the AI?</td><td>Doing well with AI, failing without it</td><td>AI-off quizzes at the start and end of each unit, plus the homework-vs-quiz offloading check (see Bastani et al., 2025 on AI use and learning).</td></tr>
+  </tbody></table></div>
+  <p class="mut">The flag thresholds are practical starting points for classroom use, not validated cut-offs, and should be refined as pooled data comes in. The short student version drops NASA-TLX's physical-demand item and uses simpler wording; choose the full version when comparing with research.</p>
+  <h3 style="margin-top:24px">Per-student view</h3>
+  <p>For each student, the trial page checks the three warning signs during the tool part of the trial and lists students showing two or all three, with a suggested action. Use it to decide whom to talk to, not to grade or label students.</p>
+  <h3 style="margin-top:24px">Three fair designs</h3>
+  <p><strong>Unit crossover</strong> (one class): half the students use the tool in Unit 1 and the other half in Unit 2. Each student is compared with themselves, which works well even with small classes.<br>
+  <strong>Section switch</strong> (two or more sections): whole sections take turns using the tool. It is easier to run, but sections can differ, so confidence is lowered one level.<br>
+  <strong>Student randomization</strong> (tool used per assignment): each student is randomly assigned to use the tool or not.</p>
+  <p>In every design, all students get the tool at some point, so no one is held back.</p>
+  <h3 style="margin-top:24px">The statistics (done by code, never by AI)</h3>
+  <p>For each student we compute a learning gain (post minus pre). The tool's effect is the difference in gains with and without the tool; crossover designs average over both orders to cancel unit difficulty. We combine that estimate with a cautious prior (effects are usually small: normal, mean 0, SD 8 points) to get the chance the tool helped and a 90% plausible range. The confidence grade weighs sample size, missing scores, how consistently the tool was used, how wide the range is, and the design.</p>
+  <p>The evidence map pools classrooms with a DerSimonian–Laird random-effects model, so it allows for real differences between classrooms.</p>
+  <h3 style="margin-top:24px">Calibration check: can you trust "84% chance it helped"?</h3>
+  <p>We simulate thousands of classrooms in which we know the true effect, run the same analysis, and check how often the predictions turn out right. If the tool is well calibrated, predictions of about 80% should come true about 80% of the time.</p>
+  <button id="runCal">Run 3,000 simulated classrooms</button>
+  <div id="calOut"></div>
+  <h3 style="margin-top:24px">Privacy and ethics</h3>
+  <p>Students are pseudonymous IDs (S01, S02…); no names are entered anywhere. Data stays in the teacher's browser unless they export it. Classroom practice research is often exempt from formal review, but district policies vary, so check yours and consider a short notice to families.</p>
+  <h3 style="margin-top:24px">Limits</h3>
+  <p>Small trials give uncertain answers, and the tool says so. One classroom result should not decide a district purchase; pooled results across many classrooms should carry more weight. The sample evidence on the map uses fictional tools and simulated classrooms for demonstration.</p>
+</div></section>
+
+</main>
+
+<!-- dialog for Claude prompt -->
+<style>
+dialog{border:1.5px solid var(--ink);border-radius:16px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}.dl{padding:20px}.dl textarea{min-height:140px;font-size:14px}
+</style>
+<dialog id="dlg"><div class="dl">
+  <h3 id="dT">Ask Claude</h3>
+  <p id="dHelp">1. Copy this prompt. 2. Paste it into <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>. 3. Paste Claude's full answer below.</p>
+  <textarea id="dPrompt" readonly></textarea>
+  <div class="row" style="margin:8px 0 4px"><button class="ghost" id="dCopy">Copy prompt</button><a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>
+  <label for="dAns">Claude's answer</label>
+  <textarea id="dAns" placeholder="Paste the answer here"></textarea>
+  <p class="flag" id="dErr"></p>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="dCancel">Cancel</button><button id="dOk">Use this answer</button></div>
+</div></dialog>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const Phi=x=>{const t=1/(1+0.3275911*Math.abs(x)/Math.SQRT2);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-(x*x)/2);return x>=0?(1+y)/2:(1-y)/2};
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+const fmt=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+const pct=p=>p>.99?'>99%':p<.01?'<1%':Math.round(p*100)+'%';
+const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const download=(name,text,type='application/json')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const PRIOR=8;
+const post=(est,se)=>{se=Math.max(se,.5);const t2=PRIOR**2,s2=se**2;const m=est*t2/(t2+s2),sd=Math.sqrt(t2*s2/(t2+s2));return{m,sd,p:Phi(m/sd),lo:m-1.645*sd,hi:m+1.645*sd}};
+const DES={
+  crossover:{name:'Unit crossover',txt:'Half your students use the tool during Unit 1, the other half during Unit 2. Each student is compared with themselves, so it works even with one small class.'},
+  switch:{name:'Section switch',txt:'Your sections take turns: some use the tool in Unit 1, the others in Unit 2. Simple to run; slightly less certain because sections can differ.'},
+  random:{name:'Student randomization',txt:'For the assignments in the trial, each student is randomly assigned to use the tool or not. Best when the tool is used assignment by assignment.'}
+};
+const GRADES=['K','1','2','3','4','5','6','7','8','9','10','11','12'];
+const SUBJ=['Math','English','Reading','Science','Social studies','World languages','Computer science','Other'];
+
+/* ---------- storage ---------- */
+const KEY='microtrials.v1',EKEY='microtrials.imported.v1';
+let trials=[],imported=[];
+try{trials=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){trials=[]}
+try{imported=JSON.parse(localStorage.getItem(EKEY)||'[]')}catch(e){imported=[]}
+let storageOK=true;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(trials));localStorage.setItem(EKEY,JSON.stringify(imported))}catch(e){storageOK=false;const n=$('#saveNote');if(n)n.textContent='This browser is not saving data. Use Export to keep your trials.'}};
+let saveT;const dirty=()=>{clearTimeout(saveT);saveT=setTimeout(persist,500)};
+
+/* ---------- demo trial ---------- */
+function makeDemo(){
+  const r=rng(7),S=[];let k=1;const tru=6;
+  ['Period 2','Period 4'].forEach(sec=>{
+    const ids=[];for(let i=0;i<24;i++)ids.push('S'+String(k++).padStart(2,'0'));
+    const g={};shuffle(ids.slice(),r).forEach((id,i)=>g[id]=i%2?'B':'A');
+    ids.forEach(id=>{
+      const a=gauss(r)*10,grp=g[id];
+      const u1pre=clamp(48+a+gauss(r)*6),u2pre=clamp(45+a+gauss(r)*6);
+      const u1post=clamp(u1pre+12+(grp==='A'?tru:0)+gauss(r)*9),u2post=clamp(u2pre+12+(grp==='B'?tru:0)+gauss(r)*9);
+      const base=68+a/2;
+      S.push({id,sec,group:grp,u1pre,u1post,u2pre,u2post:(id==='S07'||id==='S31')?'':u2post,hwT:clamp(base+17+gauss(r)*5),hwN:clamp(base+gauss(r)*5)});
+    });
+  });
+  const r2=rng(11);
+  S.forEach((s,i)=>{if(i%17===5)return;s.tlxT=clamp(31+gauss(r2)*11);s.tlxN=clamp(57+gauss(r2)*11);s.peT=r2()<.6?'missed':'caught';s.peN=r2()<.28?'missed':'caught'});
+  return{id:'demo',demo:true,tool:'MathMentor',version:'2.1',subject:'Math',grade:'7',skill:'Ratios and proportional relationships',design:'crossover',
+    secs:[{name:'Period 2',n:24},{name:'Period 4',n:24}],seed:7,students:S,weeks:4,start:'2026-10-05',
+    quiz:{pre:['A recipe uses 2 cups of flour for 3 cups of milk. How much flour for 9 cups of milk?\nA) 4  B) 6  C) 5  D) 3\nAnswer: B'],post:['A map uses 1 cm for 5 km. Two towns are 4.5 cm apart. How far apart are they?\nA) 20 km  B) 22.5 km  C) 25 km  D) 9 km\nAnswer: B']},
+    probes:[{problem:'A smoothie uses 3 cups of strawberries for every 2 bananas. How many cups of strawberries for 8 bananas?',answer:'Step 1: 8 ÷ 2 = 4 batches. Step 2: 4 + 3 = 7. So you need 7 cups of strawberries.',error:'Step 2 adds instead of multiplying. Correct: 4 × 3 = 12 cups.'}],
+    fidelity:[{week:1,level:'mostly',note:'Students used it during practice time'},{week:2,level:'mostly',note:''},{week:3,level:'partly',note:'Two days lost to testing'}],created:0};
+}
+const DEMO=makeDemo();
+const allTrials=()=>[...trials,DEMO];
+const getT=id=>allTrials().find(t=>t.id===id);
+
+/* ---------- analysis ---------- */
+function contrast(tr,key){
+  const S=tr.students;
+  if(tr.design==='random'){
+    const A=[],B=[];
+    S.forEach(s=>{let v=null;if(key==='quiz'){const a=num(s.pre),b=num(s.post);if(a!=null&&b!=null)v=b-a}else v=num(s.hw);if(v!=null)(s.group==='A'?A:B).push(v)});
+    if(A.length<2||B.length<2)return null;
+    return{est:mean(A)-mean(B),se:Math.sqrt(vr(A)/A.length+vr(B)/B.length),n:A.length+B.length};
+  }
+  const D={A:[],B:[]};
+  S.forEach(s=>{let v=null;
+    if(key==='quiz'){const a=num(s.u1pre),b=num(s.u1post),c=num(s.u2pre),d=num(s.u2post);
+      if(a!=null&&b!=null&&c!=null&&d!=null){const g1=b-a,g2=d-c;v=s.group==='A'?g1-g2:g2-g1}}
+    else{const a=num(s.hwT),b=num(s.hwN);if(a!=null&&b!=null)v=a-b}
+    if(v!=null)D[s.group].push(v)});
+  const all=D.A.concat(D.B);if(all.length<3)return null;
+  if(D.A.length>=2&&D.B.length>=2)return{est:(mean(D.A)+mean(D.B))/2,se:.5*Math.sqrt(vr(D.A)/D.A.length+vr(D.B)/D.B.length),n:all.length};
+  return{est:mean(all),se:Math.sqrt(vr(all)/all.length),n:all.length};
+}
+function analyze(tr){
+  const q=contrast(tr,'quiz');if(!q)return null;
+  const P=post(q.est,q.se),h=contrast(tr,'hw'),H=h?post(h.est,h.se):null;
+  const total=tr.students.length,attr=1-q.n/total;
+  const fl=tr.fidelity||[],fid=fl.length?mean(fl.map(f=>({mostly:1,partly:.5,rarely:0})[f.level]??.5)):null;
+  let pts=0;const why=[];
+  if(q.n>=40){pts+=2;why.push(q.n+' students with complete scores')}else if(q.n>=20){pts+=1;why.push('Small sample ('+q.n+' students)')}else why.push('Very small sample ('+q.n+' students)');
+  const ap=Math.round(attr*100);
+  if(attr<.1){pts++;why.push(ap?ap+'% of students missing scores (low)':'No missing scores')}else if(attr>.25){pts--;why.push(ap+'% of students missing scores (high)')}else why.push(ap+'% of students missing scores');
+  if(fid==null)why.push('No weekly usage check-ins logged');else if(fid>=.75){pts++;why.push('Tool used as planned')}else if(fid<.5){pts--;why.push('Tool often not used as planned')}else why.push('Tool partly used as planned');
+  const w=P.hi-P.lo;if(w<10)pts++;else if(w>20){pts--;why.push('Wide range of plausible effects')}
+  if(tr.design==='switch'){pts--;why.push('Whole sections switched, not individual students')}
+  const conf=pts>=4?'High':pts>=2?'Moderate':'Low';
+  const verdict=P.p>=.8?'Likely helped':P.p<=.2?'Likely hurt':'Unclear';
+  const off=H&&(H.m-P.m)>=5;
+  return{q,P,H,attr,fid,conf,why,verdict,off};
+}
+/* ---------- per-student agency flags ---------- */
+function stuFlags(tr){
+  const R=tr.design==='random';
+  return tr.students.map(s=>{
+    const tool=R?s.group==='A':true;let load=null,bias=null,skill=null;
+    const lt=num(R?s.tlx:s.tlxT),ln=R?null:num(s.tlxN);
+    if(lt!=null&&tool){const l=Math.round(lt);load=l<30?{f:1,t:'Idle: '+l+'/100'}:l>70?{f:1,t:'Overloaded: '+l+'/100'}:(ln!=null&&ln-l>=20)?{f:1,t:'Effort dropped: '+Math.round(ln)+' → '+l}:{f:0,t:'OK: '+l+'/100'}}
+    const pv=R?s.pe:s.peT;
+    if(pv==='missed')bias={f:1,t:'Missed planted error'};else if(pv==='caught')bias={f:0,t:'Caught it'};
+    let pre=null,po=null,hw=null;
+    if(R){if(tool){pre=num(s.pre);po=num(s.post);hw=num(s.hw)}}
+    else{if(s.group==='A'){pre=num(s.u1pre);po=num(s.u1post)}else{pre=num(s.u2pre);po=num(s.u2post)}hw=num(s.hwT)}
+    if(po!=null){const g=pre!=null?po-pre:null;
+      skill=(hw!=null&&hw-po>=20)?{f:1,t:'With AI '+Math.round(hw)+', without '+Math.round(po)}:(g!=null&&g<=0)?{f:1,t:'No AI-off gain ('+(g>0?'+':'')+Math.round(g)+')'}:{f:0,t:'OK'+(g!=null?' (+'+Math.round(g)+')':'')}}
+    const L=[load,bias,skill];return{s,load,bias,skill,tool,n:L.filter(x=>x&&x.f).length,m:L.filter(Boolean).length};
+  });
+}
+const stuAct=n=>n===3?'Check in soon: likely leaning on the AI. Try "attempt first, then AI", a short solo practice, and a "check the AI" routine.':n===2?'Keep an eye on this student; address the flagged areas.':'';
+function renderStu(tr){
+  const F=stuFlags(tr),a3=F.filter(x=>x.n===3).length,a2=F.filter(x=>x.n===2).length,full=F.filter(x=>x.m===3).length;
+  const L=F.filter(x=>sf==='all'||x.n>=+sf).sort((a,b)=>b.n-a.n||a.s.id.localeCompare(b.s.id));
+  const c=(x,na)=>x?'<span class="chip '+(x.f?'warn':'ok')+'">'+esc(x.t)+'</span>':'<span class="chip none">'+na+'</span>';
+  $('#stuBlk').innerHTML='<h3>Per-student agency: who needs a check-in?</h3><p class="mut" style="margin-top:4px">Each student is checked for the three warning signs from the tool part of the trial: <b>load</b> (idle under 30, overloaded over 70, or effort dropped 20+ points), <b>bias</b> (missed the planted error), and <b>skill</b> (homework with AI 20+ points above their AI-off quiz, or no AI-off gain).</p>'+
+  '<div class="stat3"><div><strong>'+a3+'</strong><span>students show all three warning signs</span></div><div><strong>'+a2+'</strong><span>show two signs</span></div><div><strong>'+full+'</strong><span>have all three measures entered</span></div></div>'+
+  '<div class="noprint" style="max-width:320px"><label for="sfSel">Show</label><select id="sfSel"><option value="3"'+(sf==='3'?' selected':'')+'>All three warning signs</option><option value="2"'+(sf==='2'?' selected':'')+'>Two or more signs</option><option value="1"'+(sf==='1'?' selected':'')+'>One or more signs</option><option value="all"'+(sf==='all'?' selected':'')+'>All students</option></select></div>'+
+  (L.length?'<div class="scroll" style="margin-top:12px"><table><thead><tr><th>ID</th><th>Section</th><th>Signs</th><th>Cognitive load</th><th>Automation bias</th><th>Skill preservation</th><th>Suggested action</th></tr></thead><tbody>'+
+  L.map(x=>'<tr class="'+(x.n===3?'hot':'')+'"><td><b>'+esc(x.s.id)+'</b></td><td>'+esc(x.s.sec)+'</td><td><b>'+x.n+'</b>/3</td><td>'+c(x.load,x.tool?'No data':'No-tool group')+'</td><td>'+c(x.bias,'No data')+'</td><td>'+c(x.skill,x.tool?'No data':'No-tool group')+'</td><td style="white-space:normal;min-width:220px;font-size:14px">'+esc(stuAct(x.n))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="mut" style="margin-top:12px">No students match this filter.</p>')+
+  '<p class="mut" style="font-size:14px">These are prompts for a conversation, not diagnoses. Thresholds are practical starting points. Look the IDs up in your private key to find the students.</p>';
+}
+/* ---------- agency: cognitive load, automation bias, skill preservation ---------- */
+const LOADF=tr=>tr.design==='random'?[['tlx','Workload (0–100)']]:[['tlxT','Workload with tool'],['tlxN','Workload without tool']];
+const BIASF=tr=>tr.design==='random'?[['pe','Planted error']]:[['peT','Planted error · tool unit'],['peN','Planted error · no-tool unit']];
+function agency(tr,r){
+  const S=tr.students,A={};
+  const split=(fT,fN,f,val)=>{const T=[],N=[];S.forEach(s=>{if(tr.design==='random'){const v=val(s[f]);if(v!=null)(s.group==='A'?T:N).push(v)}else{const a=val(s[fT]),b=val(s[fN]);if(a!=null)T.push(a);if(b!=null)N.push(b)}});return{T,N}};
+  const L=split('tlxT','tlxN','tlx',num);
+  if(L.T.length>=2){const t=Math.round(mean(L.T)),n=L.N.length>=2?Math.round(mean(L.N)):null;let st,lab,txt;
+    if(t<30){st='warn';lab='Possibly idle';txt='Students reported very little mental effort with the tool, so they may be letting it do the thinking.'}
+    else if(t>70){st='warn';lab='Overloaded';txt='Students reported very high workload with the tool, so they may be lost or confused by it.'}
+    else if(n!=null&&n-t>=20){st='watch';lab='Effort dropped';txt='Workload is in a healthy range, but much lower than without the tool. Check that students still do the hard thinking.'}
+    else{st='ok';lab='Healthy range';txt='Students reported working hard without being overwhelmed.'}
+    A.load={t,n,k:L.T.length,st,lab,txt,read:'Workload '+Math.round(t)+'/100 with tool'+(n!=null?' vs '+Math.round(n)+' without':'')}}
+  const pv=v=>v==='missed'?1:v==='caught'?0:null;
+  const B=split('peT','peN','pe',pv);
+  if(B.T.length>=3){const t=mean(B.T),n=B.N.length>=3?mean(B.N):null;let st,lab,txt;
+    if(t>=.5){st='warn';lab='Low questioning';txt='Most students accepted a wrong AI answer without noticing. Teach and practice "check the AI" routines.'}
+    else if(t>=.25){st='watch';lab='Watch';txt='A sizable share of students accepted a wrong AI answer.'}
+    else{st='ok';lab='Questioning the AI';txt='Most students caught the planted mistake.'}
+    if(n!=null&&t-n>=.15&&st==='ok'){st='watch';lab='Watch'}
+    A.bias={t,n,k:B.T.length,st,lab,txt,read:Math.round(t*100)+'% missed the planted error'+(n!=null?' (vs '+Math.round(n*100)+(tr.design==='random'?'% without the tool)':'% after the no-tool unit)'):'')}}
+  if(r){let st,lab,txt;
+    if(r.P.p<=.2){st='warn';lab='At risk';txt='AI-off quiz gains were lower with the tool.'}
+    else if(r.off){st='watch';lab=r.P.p>=.8?'Growing, with offloading':'Unclear, with offloading';txt='AI-off skills '+(r.P.p>=.8?'grew':'did not clearly grow')+', but homework rose much more, so the tool may be doing some of the work.'}
+    else if(r.P.p>=.8){st='ok';lab='Preserved';txt='Students can do the skill without AI, and gained more with the tool.'}
+    else{st='watch';lab='Unclear';txt='No clear difference yet in what students can do without AI.'}
+    A.skill={st,lab,txt,read:fmt(r.P.m)+' pts on AI-off quizzes ('+pct(r.P.p)+' chance it helped)'}}
+  return A;
+}
+const AG=[['load','Cognitive load','Can the student still think and decide?'],['bias','Automation bias','Does the student still question the AI?'],['skill','Skill preservation','Can the student still do it without the AI?']];
+function agencyPanel(A){
+  const ok=AG.filter(([k])=>A[k]&&A[k].st==='ok').length,have=AG.filter(([k])=>A[k]).length;
+  return '<div class="ag"><div class="agh"><b>Student agency</b><span>'+(have?ok+' of '+have+' measured signs healthy':'Not measured yet')+'</span></div>'+
+  (A.all3?'<p class="flag" style="margin:6px 0">'+A.all3+' student'+(A.all3>1?'s show':' shows')+' all three warning signs. See the per-student view.</p>':'')+AG.map(([k,name,q])=>{const a=A[k];return '<div class="agr"><div><b>'+name+'</b><small>'+q+'</small></div><div>'+(a?'<span class="chip '+a.st+'">'+esc(a.lab)+'</span><small>'+esc(a.read)+'</small>':'<span class="chip none">No data</span><small>'+(k==='load'?'Add workload check-ins':k==='bias'?'Run a planted-error check':'Enter AI-off quiz scores')+'</small>')+'</div></div>'}).join('')+'</div>';
+}
+function nextSteps(r,A={}){
+  const s=[];
+  if(r.verdict==='Likely helped')s.push((A.load&&A.load.st!=='ok')||(A.bias&&A.bias.st!=='ok')?'Keep the tool for this skill, but fix the agency warnings below first.':'Keep using the tool for this skill.');
+  if(A.load&&A.load.lab==='Possibly idle')s.push('Ask students to attempt each problem before opening the AI, and to explain the AI’s steps in their own words.');
+  if(A.load&&A.load.lab==='Overloaded')s.push('Shorten AI sessions and model how to ask the tool a focused question.');
+  if(A.bias&&A.bias.st!=='ok')s.push('Teach a "check the AI" routine: estimate first, verify one step, then accept.');
+  if(r.verdict==='Likely hurt')s.push('Pause the tool for this skill and look at how students were using it.');
+  if(r.verdict==='Unclear')s.push('There is no clear signal yet, so don’t make a big decision based on this result alone.');
+  if(r.off)s.push('Add one short AI-off check each week so the tool supports thinking instead of replacing it.');
+  if(r.conf!=='High')s.push('Repeat with another unit or class, or add this result to the evidence map, to raise confidence.');
+  return s;
+}
+const plain=(r,tr)=>'Students’ AI-off quiz gains were about '+Math.abs(r.P.m).toFixed(1)+' points '+(r.P.m>=0?'higher':'lower')+' when they used '+tr.tool+'. There is a '+pct(r.P.p)+' chance the real effect is positive, and the plausible range runs from '+fmt(r.P.lo)+' to '+fmt(r.P.hi)+' points.'+(r.off?' Homework scores rose much more than quiz scores, so some homework gains likely came from the tool doing the work.':'');
+const ibar=(lo,hi,m,S=25)=>{const x=v=>Math.max(0,Math.min(100,(v+S)/(2*S)*100));return '<div class="ib" aria-hidden="true"><i class="z"></i><b style="left:'+x(lo)+'%;width:'+Math.max(1,x(hi)-x(lo))+'%"></b><em style="left:'+x(m)+'%"></em></div>'};
+function card(tr,r){
+  const A=agency(tr,r);A.all3=stuFlags(tr).filter(x=>x.n===3).length;
+  if(!r)return '<article class="ec"><p class="mut" style="margin-top:0">Enter AI-off quiz scores for at least 2 students in each group to see the learning result.</p>'+agencyPanel(A)+'</article>';
+  const cls=r.verdict==='Likely helped'?'up':r.verdict==='Likely hurt'?'dn':'mid';
+  return '<article class="ec"><header><div><small>'+esc(tr.tool)+' '+esc(tr.version||'')+' · Grade '+esc(tr.grade)+' '+esc(tr.subject)+' · '+esc(DES[tr.design].name)+'</small><h3>'+esc(tr.skill)+'</h3></div><span class="vb '+cls+'">'+r.verdict+'</span></header>'+
+  '<div class="big"><div><strong>'+pct(r.P.p)+'</strong><span>chance the tool improved learning on AI-off quizzes</span></div><div><strong>'+fmt(r.P.m)+'</strong><span>points, best estimate (0–100 scale)</span></div></div>'+
+  ibar(r.P.lo,r.P.hi,r.P.m)+'<div class="ibl"><span>−25</span><span>no effect</span><span>+25 pts</span></div>'+
+  '<p style="margin:8px 0 0">Plausible range (90%): <strong>'+fmt(r.P.lo)+' to '+fmt(r.P.hi)+'</strong> points</p>'+agencyPanel(A)+
+  '<div class="conf"><b>Confidence: '+r.conf+'</b><ul>'+r.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>'+
+  (r.off?'<div class="off"><b>Offloading check</b>Homework scores rose about '+Math.abs(r.H.m).toFixed(1)+' points with the tool, but AI-off quiz gains rose only '+fmt(r.P.m)+'. Some of the homework gain probably came from the tool doing the work.</div>':'')+
+  '<p>'+esc(tr.explanation||plain(r,tr))+'</p><b>Suggested next steps</b><ol class="ns">'+nextSteps(r,A).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></article>';
+}
+const status=tr=>{const r=analyze(tr);if(r)return['Results ready',r];const any=tr.students.some(s=>['u1pre','pre','u1post','post'].some(f=>num(s[f])!=null));return[any?'Running':'Setup',null]};
+
+/* ---------- Claude prompt dialog ---------- */
+let dCb=null;
+function askClaude(title,help,prompt,cb){$('#dT').textContent=title;$('#dPrompt').value=prompt;$('#dAns').value='';$('#dErr').textContent='';dCb=cb;try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+$('#dCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#dPrompt').value);$('#dCopy').textContent='Copied'}catch(e){$('#dPrompt').select();$('#dCopy').textContent='Press Ctrl/Cmd+C'}setTimeout(()=>$('#dCopy').textContent='Copy prompt',2000)});
+$('#dCancel').addEventListener('click',()=>$('#dlg').close());
+$('#dOk').addEventListener('click',()=>{try{dCb($('#dAns').value);$('#dlg').close()}catch(e){$('#dErr').textContent=e.message}});
+
+/* ---------- home ---------- */
+function renderHome(){
+  $('#heroCard').innerHTML=card(DEMO,analyze(DEMO));
+  const list=allTrials();
+  $('#tlist').innerHTML=list.map(t=>{const[st,r]=status(t);return '<a class="tc" href="#t-'+esc(t.id)+'"><span class="tag">'+(t.demo?'Demo':esc(st))+'</span><h3>'+esc(t.tool)+': '+esc(t.skill)+'</h3><small>Grade '+esc(t.grade)+' '+esc(t.subject)+' · '+esc(DES[t.design].name)+' · '+t.students.length+' students</small>'+(r?'<span><b>'+r.verdict+'</b> · '+pct(r.P.p)+' chance it helped · '+r.conf.toLowerCase()+' confidence</span>':'')+'</a>'}).join('')+
+  '<a class="tc" href="#new" style="border-style:dashed;justify-content:center;align-items:center;min-height:120px"><b>+ Start a new trial</b></a>';
+}
+$('#expAll').addEventListener('click',()=>download('micro-trials-backup-'+today()+'.json',JSON.stringify({app:'micro-trials',version:1,trials},null,1)));
+$('#impAll').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=j.trials||[];let n=0;arr.forEach(t=>{if(t&&t.id&&t.students&&!t.demo){const i=trials.findIndex(x=>x.id===t.id);if(i>=0)trials[i]=t;else trials.push(t);n++}});persist();renderHome();alertBox('Imported '+n+' trial(s).')}catch(err){alertBox('That file could not be read as a Micro-Trials backup.')}e.target.value=''});
+function alertBox(msg){const n=$('#saveNote');n.textContent=msg;n.style.fontWeight='600';setTimeout(()=>{n.style.fontWeight='';n.textContent='Trials are saved in this browser only. Use Export to back them up or move them to another device.'},5000)}
+
+/* ---------- wizard ---------- */
+const W0=()=>({step:1,tool:'',version:'',subject:'Math',grade:'7',skill:'',nsec:'1',mode:'unit',design:'',secs:[{name:'Period 1',n:24}],seed:1000+Math.floor(Math.random()*9000),quiz:{pre:[],post:[]},start:today(),weeks:4,tlxMode:'short'});
+let W=W0();
+const rec=()=>W.mode==='assign'?'random':W.nsec==='1'?'crossover':'switch';
+function assign(w){
+  const r=rng(w.seed),S=[];let k=1;const sg={};
+  if(w.design==='switch')shuffle(w.secs.map(s=>s.name),r).forEach((n,i)=>sg[n]=i%2?'B':'A');
+  w.secs.forEach(sec=>{const ids=[];for(let i=0;i<(+sec.n||0);i++)ids.push('S'+String(k++).padStart(2,'0'));
+    const g={};shuffle(ids.slice(),r).forEach((id,i)=>g[id]=i%2?'B':'A');
+    ids.forEach(id=>S.push(w.design==='random'?{id,sec:sec.name,group:g[id],pre:'',post:'',hw:''}:{id,sec:sec.name,group:w.design==='switch'?sg[sec.name]:g[id],u1pre:'',u1post:'',u2pre:'',u2post:'',hwT:'',hwN:''}))});
+  return S;
+}
+function timeline(tr){
+  const wk=+tr.weeks||4,h=Math.ceil(wk/2);
+  if(tr.design==='random')return '<div class="tl"><div class="tlr"><span>All students</span><div class="bars"><i class="on" style="flex:1">Each trial assignment: about half the students use the tool, chosen at random</i></div></div><small>Weeks 1–'+wk+' · AI-off pre-quiz at the start and post-quiz at the end (skill) · 1-minute workload check after a trial assignment (load) · one planted-error check (bias)</small></div>';
+  const names=g=>tr.design==='switch'?[...new Set(tr.students.filter(s=>s.group===g).map(s=>s.sec))].join(', ')||'Group '+g:'Group '+g;
+  return '<div class="tl"><div class="tlr"><span>'+esc(names('A'))+'</span><div class="bars"><i class="on" style="flex:'+h+'">Unit 1 · with tool</i><i style="flex:'+(wk-h||1)+'">Unit 2 · without</i></div></div>'+
+  '<div class="tlr"><span>'+esc(names('B'))+'</span><div class="bars"><i style="flex:'+h+'">Unit 1 · without</i><i class="on" style="flex:'+(wk-h||1)+'">Unit 2 · with tool</i></div></div>'+
+  '<small>Unit 1: weeks 1–'+h+' · Unit 2: weeks '+(h+1)+'–'+wk+'</small><small><b>In each unit:</b> AI-off quiz at the start and end (skill) · 1-minute workload check after one session (load) · one planted-error check near the end (bias)</small></div>';
+}
+const opt=(name,val,cur,title,sub)=>'<label class="opt"><input type="radio" name="'+name+'" value="'+val+'"'+(cur===val?' checked':'')+'><span><b>'+title+'</b>'+(sub?'<br><small>'+sub+'</small>':'')+'</span></label>';
+function renderWizard(){
+  $('#prog').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(i<=W.step?'on':'')+'"></i>').join('');
+  const B=$('#wbody');let h='';
+  if(W.step===1){
+    h='<h3>1 · Your question</h3><label for="w-tool">AI tool you want to test</label><input id="w-tool" data-k="tool" value="'+esc(W.tool)+'" placeholder="e.g. the AI tutor your school is piloting">'+
+    '<label for="w-version">Version or plan (optional)</label><input id="w-version" data-k="version" value="'+esc(W.version)+'" placeholder="e.g. 2.1, or the month you started">'+
+    '<div class="grid2"><div><label for="w-subject">Subject</label><select id="w-subject" data-k="subject">'+SUBJ.map(s=>'<option'+(s===W.subject?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+    '<div><label for="w-grade">Grade</label><select id="w-grade" data-k="grade">'+GRADES.map(g=>'<option'+(g===W.grade?' selected':'')+'>'+g+'</option>').join('')+'</select></div></div>'+
+    '<label for="w-skill">Skill or standard</label><input id="w-skill" data-k="skill" value="'+esc(W.skill)+'" placeholder="e.g. Ratios and proportional relationships">'+
+    '<div class="note" id="qprev"></div>';
+  }else if(W.step===2){
+    h='<h3>2 · Your setup</h3><p>How many sections of this subject do you teach?</p>'+opt('nsec','1',W.nsec,'One class')+opt('nsec','2',W.nsec,'Two or more sections')+
+    '<p style="margin-top:18px">How do students use the tool?</p>'+opt('mode','unit',W.mode,'Throughout a unit','e.g. practice and help during a 2-week unit')+opt('mode','assign',W.mode,'On specific assignments','e.g. an AI writing helper on certain essays')+
+    '<div class="rec" id="recbox"></div><label for="w-design">Design (you can override the recommendation)</label><select id="w-design" data-k="design">'+Object.entries(DES).map(([k,d])=>'<option value="'+k+'"'+(k===(W.design||rec())?' selected':'')+'>'+d.name+'</option>').join('')+'</select>';
+  }else if(W.step===3){
+    h='<h3>3 · Students</h3><p>Enter each section and how many students are in it. Students get IDs like S01, S02. Keep your own private key of which ID is which student, on paper or in your gradebook. No names go into this site.</p>'+
+    '<div id="secs">'+W.secs.map((s,i)=>'<div class="secrow"><input aria-label="Section name" data-sec="'+i+'" data-f="name" value="'+esc(s.name)+'"><input aria-label="Number of students" type="number" min="1" max="60" inputmode="numeric" data-sec="'+i+'" data-f="n" value="'+esc(s.n)+'"><button class="ghost" data-rm="'+i+'" aria-label="Remove section"'+(W.secs.length<2?' disabled':'')+'>Remove</button></div>').join('')+'</div>'+
+    '<button class="ghost" id="addSec">+ Add section</button><div class="note">Random assignment uses seed <b>'+W.seed+'</b>, so anyone can re-check it. Assignment is balanced within each section.</div>';
+  }else if(W.step===4){
+    const items=k=>(W.quiz[k].length?W.quiz[k]:['']).map((q,i)=>'<div class="qi"><label for="q-'+k+i+'">Item '+(i+1)+'</label><textarea id="q-'+k+i+'" data-q="'+k+'" data-i="'+i+'">'+esc(q)+'</textarea></div>').join('');
+    h='<h3>4 · AI-off quizzes</h3><p>Write two matched quizzes of 5–8 items: one before and one after. Students take them with no AI. Claude can draft them for you; check every item before using it.</p>'+
+    '<div class="row"><button id="draftQ">Draft quizzes with Claude</button><button class="ghost" id="addQ">+ Add item to each</button></div>'+
+    '<div class="qcols" style="margin-top:14px"><div><h3>Pre-quiz</h3>'+items('pre')+'</div><div><h3>Post-quiz</h3>'+items('post')+'</div></div>'+
+    (W.design!=='random'?'<p class="mut">For crossover designs, use the same pair of quizzes style for each unit: one pre/post pair for Unit 1 and one for Unit 2.</p>':'');
+  }else{
+    const tmp={...W,students:assign({...W,design:W.design||rec()}),design:W.design||rec()};
+    const n=tmp.students.length;
+    h='<h3>5 · Schedule</h3><div class="grid2"><div><label for="w-start">Start date</label><input type="date" id="w-start" data-k="start" value="'+esc(W.start)+'"></div><div><label for="w-weeks">Length</label><select id="w-weeks" data-k="weeks">'+[2,3,4,5,6].map(x=>'<option value="'+x+'"'+(+W.weeks===x?' selected':'')+'>'+x+' weeks</option>').join('')+'</select></div></div>'+
+    '<label for="w-tlx">Workload check (cognitive load)</label><select id="w-tlx" data-k="tlxMode"><option value="short"'+(W.tlxMode!=='full'?' selected':'')+'>Short student version: 5 questions, about 1 minute (recommended for K–8)</option><option value="full"'+(W.tlxMode==='full'?' selected':'')+'>Full NASA-TLX: 6 scales, 1–2 minutes (closest to the research standard)</option></select>'+
+    '<h3 style="margin-top:22px">Your plan</h3><p><b>'+esc(W.tool)+'</b> · '+esc(W.skill)+' · Grade '+esc(W.grade)+' '+esc(W.subject)+'<br>'+DES[tmp.design].name+' · '+n+' students in '+W.secs.length+' section(s)</p>'+timeline(tmp)+
+    '<div class="note"><b>Three agency measures are built in.</b> The trial page has a tab for each: AI-off quiz scores (skill preservation), a 1-minute workload check (cognitive load), and a planted-error check that Claude can draft for you (automation bias). Also take 30 seconds each week to log whether students used the tool as planned.</div>';
+  }
+  B.innerHTML=h;
+  $('#wBack').style.visibility=W.step>1?'visible':'hidden';
+  $('#wNext').textContent=W.step<5?'Next':'Create trial';
+  wUpdate();
+}
+function wUpdate(){
+  const q=$('#qprev');if(q)q.innerHTML='Your question: <b>Does '+esc(W.tool||'this tool')+' improve '+esc(W.skill||'this skill')+' for my grade '+esc(W.grade)+' students, when they are tested without AI?</b>';
+  const rb=$('#recbox');if(rb){const d=DES[rec()];rb.innerHTML='<small>Recommended design</small><h3 style="margin:4px 0 6px">'+d.name+'</h3><p style="margin:0">'+d.txt+'</p>'}
+  $('#wNext').disabled=W.step===1&&(!W.tool.trim()||!W.skill.trim())||W.step===3&&!W.secs.every(s=>s.name.trim()&&+s.n>0);
+}
+$('#wbody').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){W[t.dataset.k]=t.value;if(t.dataset.k==='design')W.designSet=true}
+  if(t.name==='nsec'||t.name==='mode'){W[t.name]=t.value;if(!W.designSet){W.design='';const s=$('#w-design');if(s)s.value=rec()}}
+  if(t.dataset.sec!=null){W.secs[+t.dataset.sec][t.dataset.f]=t.dataset.f==='n'?t.value:t.value}
+  if(t.dataset.q){if(!W.quiz[t.dataset.q].length)W.quiz[t.dataset.q]=[''];W.quiz[t.dataset.q][+t.dataset.i]=t.value}
+  wUpdate();});
+$('#wbody').addEventListener('change',e=>{if(e.target.dataset.k==='weeks'||e.target.dataset.k==='start')renderWizard()});
+$('#wbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='addSec'){W.secs.push({name:'Period '+(W.secs.length+1),n:24});renderWizard()}
+  if(t.dataset.rm){W.secs.splice(+t.dataset.rm,1);renderWizard()}
+  if(t.id==='addQ'){['pre','post'].forEach(k=>{if(!W.quiz[k].length)W.quiz[k]=[''];W.quiz[k].push('')});renderWizard()}
+  if(t.id==='draftQ'){
+    const p='You are helping a K-12 teacher run a fair classroom test of an AI learning tool. Write two PARALLEL quizzes (a pre-quiz and a post-quiz) for grade '+W.grade+' '+W.subject+' on this skill: "'+W.skill+'".\n\nRules:\n- 6 multiple-choice items per quiz, 4 choices each, exactly one correct.\n- Students take these WITHOUT any AI, in about 10 minutes.\n- Each post-quiz item must match its pre-quiz item in skill and difficulty, but use different numbers/contexts.\n- Age-appropriate language for grade '+W.grade+'.\n\nReply with ONLY this JSON, no other text:\n{"pre":[{"q":"question","choices":["A","B","C","D"],"answer":"B"}],"post":[...same shape...]}';
+    askClaude('Draft quizzes with Claude','',p,ans=>{
+      const m=ans.match(/\{[\s\S]*\}/);if(!m)throw new Error('No JSON found. Paste Claude’s whole answer.');
+      const j=JSON.parse(m[0]);const f=it=>{const L='ABCD';return it.q+'\n'+(it.choices||[]).map((c,i)=>L[i]+') '+c).join('  ')+'\nAnswer: '+it.answer};
+      if(!Array.isArray(j.pre)||!Array.isArray(j.post))throw new Error('The answer needs "pre" and "post" lists.');
+      W.quiz={pre:j.pre.map(f),post:j.post.map(f)};renderWizard();});
+  }});
+$('#wBack').addEventListener('click',()=>{if(W.step>1){W.step--;renderWizard();scrollTo(0,0)}});
+$('#wNext').addEventListener('click',()=>{
+  if(W.step===2&&!W.designSet)W.design=rec();
+  if(W.step<5){W.step++;renderWizard();scrollTo(0,0);return}
+  const design=W.design||rec();
+  const tr={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),tool:W.tool.trim(),version:W.version.trim(),subject:W.subject,grade:W.grade,skill:W.skill.trim(),design,secs:W.secs.map(s=>({name:s.name.trim(),n:+s.n})),seed:W.seed,students:assign({...W,design}),quiz:{pre:W.quiz.pre.filter(x=>x.trim()),post:W.quiz.post.filter(x=>x.trim())},start:W.start,weeks:+W.weeks,tlxMode:W.tlxMode==='full'?'full':'short',fidelity:[],created:Date.now()};
+  trials.unshift(tr);persist();W=W0();location.hash='t-'+tr.id;
+});
+
+/* ---------- trial page ---------- */
+let cur=null;
+const COLS={random:[['pre','Pre-quiz'],['post','Post-quiz'],['hw','Homework avg']],
+  cross:[['u1pre','Unit 1 pre'],['u1post','Unit 1 post'],['u2pre','Unit 2 pre'],['u2post','Unit 2 post'],['hwT','Homework with tool'],['hwN','Homework without']]};
+const cols=tr=>tr.design==='random'?COLS.random:COLS.cross;
+const glabel=(tr,g)=>tr.design==='random'?(g==='A'?'Tool':'No tool'):(g==='A'?'A · tool in Unit 1':'B · tool in Unit 2');
+let lastT=null;
+function renderTrial(){
+  if(lastT!==cur){tab='skill';lastT=cur}
+  const tr=getT(cur),B=$('#tbody');
+  if(!tr){B.innerHTML='<h2>Trial not found</h2><p>It may have been deleted or saved in another browser.</p><a class="btn" href="#trials">Back to my trials</a>';return}
+  const C=cols(tr);
+  B.innerHTML='<div class="th"><div><small>'+(tr.demo?'Demo trial · fictional tool, simulated students':'Started '+esc(tr.start))+'</small><h2 style="margin:4px 0">'+esc(tr.tool)+': '+esc(tr.skill)+'</h2><span class="mut">Grade '+esc(tr.grade)+' '+esc(tr.subject)+' · '+DES[tr.design].name+' · '+tr.students.length+' students · seed '+esc(tr.seed)+'</span></div>'+
+  '<div class="row noprint"><button class="ghost" id="tCsv">Download scores CSV</button>'+(tr.demo?'':'<button class="ghost" id="tDel">Delete</button>')+'</div></div>'+
+  '<div class="trl"><div>'+
+  '<div class="blk"><h3>Schedule</h3>'+timeline(tr)+'</div>'+
+  '<div class="blk" id="dataBlk"></div><div class="blk" id="stuBlk"></div>'+
+  '<div class="blk noprint"><h3>Weekly usage check-in</h3><p class="mut" style="margin-top:4px">Did students use the tool as planned this week?</p><div class="grid2"><div><label for="fW">Week</label><select id="fW">'+Array.from({length:+tr.weeks||4},(_,i)=>'<option>'+(i+1)+'</option>').join('')+'</select></div><div><label for="fL">Usage</label><select id="fL"><option value="mostly">Mostly as planned</option><option value="partly">Partly</option><option value="rarely">Rarely</option></select></div></div><label for="fN">Note (optional)</label><input id="fN" placeholder="e.g. Wi-Fi was down Tuesday"><button class="ghost" id="fAdd" style="margin-top:10px">Log check-in</button>'+
+  '<ul class="fl" id="fList"></ul></div>'+
+  (tr.quiz&&(tr.quiz.pre.length||tr.quiz.post.length)?'<details class="blk"><summary><b>AI-off quizzes</b></summary><div class="qcols"><div><h3>Pre</h3>'+tr.quiz.pre.map((q,i)=>'<p><b>'+(i+1)+'.</b> '+esc(q).replace(/\n/g,'<br>')+'</p>').join('')+'</div><div><h3>Post</h3>'+tr.quiz.post.map((q,i)=>'<p><b>'+(i+1)+'.</b> '+esc(q).replace(/\n/g,'<br>')+'</p>').join('')+'</div></div></details>':'')+
+  '</div><div class="sticky"><h3 style="margin-bottom:10px">Evidence card</h3><div id="res"></div>'+
+  '<div class="row noprint" style="margin-top:12px"><button class="ghost" id="tExplain">Plain-language summary with Claude</button><button class="ghost" id="tCopy">Copy as text</button><button class="ghost" id="tPrint">Print / save PDF</button></div>'+
+  '<p class="mut noprint" style="font-size:14px">To add this result to the shared evidence map, open the Evidence map and use "Export my evidence".</p></div></div>';
+  renderData(tr);renderFid(tr);renderRes();
+}
+let tab='skill';
+const TABS=[['skill','1 · Skill preservation'],['load','2 · Cognitive load'],['bias','3 · Automation bias']];
+const TLXF=[['Mental demand','How mentally demanding was the task?','Very low','Very high'],['Physical demand','How physically demanding was the task?','Very low','Very high'],['Temporal demand','How hurried or rushed was the pace of the task?','Very low','Very high'],['Performance','How successful were you in accomplishing what you were asked to do?','Perfect','Failure'],['Effort','How hard did you have to work to accomplish your level of performance?','Very low','Very high'],['Frustration','How insecure, discouraged, irritated, stressed, and annoyed were you?','Very low','Very high']];
+const tlxMode=tr=>tr.tlxMode==='full'?'full':'short';
+const TLXQ=[['Mental demand','How hard did you have to think?'],['Time pressure','How rushed did you feel?'],['Success','How well do you think you did? (higher = better)'],['Effort','How hard did you have to work?'],['Frustration','How stressed or annoyed did you feel?']];
+const tabCols=tr=>tab==='skill'?cols(tr):tab==='load'?LOADF(tr):BIASF(tr);
+function renderData(tr){
+  const C=tabCols(tr);
+  const intro={skill:'Percent scores (0–100) on short quizzes taken <b>without AI</b> at the start and end of each unit. Homework columns are optional and power the offloading check.',
+    load:(tlxMode(tr)==='full'?'Right after one AI session in each unit, students rate 6 scales from 0 to 100 (the full NASA-TLX, about 1–2 minutes). ':'Right after one AI session in each unit, students answer 5 quick questions on a 0–10 scale (about 1 minute; a short student version adapted from NASA-TLX). ')+'Enter each student\u2019s workload score (0–100), or use the calculator below.',
+    bias:'Near the end of each unit, show students one AI-style worked answer with a single planted mistake and ask: <b>"Is this answer right? If not, what is wrong?"</b> Mark whether each student caught the mistake.'}[tab];
+  const cell=(s,i,c)=>tab==='bias'?'<td><select aria-label="'+esc(s.id+' '+c[1])+'" data-s="'+i+'" data-f="'+c[0]+'" style="width:120px;padding:6px 8px"><option value=""></option><option value="caught"'+(s[c[0]]==='caught'?' selected':'')+'>Caught</option><option value="missed"'+(s[c[0]]==='missed'?' selected':'')+'>Missed</option></select></td>':
+    '<td><input type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="'+esc(s.id+' '+c[1])+'" data-s="'+i+'" data-f="'+c[0]+'" value="'+esc(s[c[0]]??'')+'"></td>';
+  let extra='';
+  if(tab==='load')extra='<div class="calc noprint"><h3>Workload calculator</h3><label for="tlxV">Questionnaire version</label><select id="tlxV"><option value="short"'+(tlxMode(tr)==='short'?' selected':'')+'>Short student version (5 questions, 0–10)</option><option value="full"'+(tlxMode(tr)==='full'?' selected':'')+'>Full NASA-TLX (6 scales, 0–100)</option></select><div class="grid2"><div><label for="cS">Student</label><select id="cS">'+tr.students.map(s=>'<option>'+esc(s.id)+'</option>').join('')+'</select></div><div><label for="cC">Save to column</label><select id="cC">'+C.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select></div></div>'+
+    (tlxMode(tr)==='full'?TLXF.map((q,i)=>'<label for="cq'+i+'">'+q[0]+' <small class="mut">'+q[1]+'</small></label><input type="range" min="0" max="100" step="5" value="50" id="cq'+i+'" style="padding:0"><div class="ibl"><span>'+q[2]+'</span><span>'+q[3]+'</span></div>').join(''):TLXQ.map((q,i)=>'<label for="cq'+i+'">'+q[0]+' <small class="mut">'+q[1]+'</small></label><input type="range" min="0" max="10" step="1" value="5" id="cq'+i+'" style="padding:0">').join(''))+
+    '<p>Workload score: <b id="cOut" style="font:700 26px \'Space Grotesk\',sans-serif">50</b>/100</p><button id="cGo">Save to table</button> <span id="cMsg" class="mut"></span></div>'+
+    '<details style="margin-top:14px"><summary><b>Student questions to print or read aloud</b></summary>'+(tlxMode(tr)==='full'?'<ol>'+TLXF.map(q=>'<li><b>'+q[0]+':</b> '+q[1]+' (0 = '+q[2].toLowerCase()+', 100 = '+q[3].toLowerCase()+', in steps of 5)</li>').join('')+'</ol><p class="mut">Score = the average of the six ratings ("Raw TLX", the unweighted form). Performance is already scored so that higher means worse, so no reversal is needed. The original 1988 method also weights the scales using 15 pairwise comparisons; Raw TLX skips that step and is widely used.</p>':'<ol>'+TLXQ.map(q=>'<li>'+q[1]+' (0 = not at all, 10 = extremely)</li>').join('')+'</ol><p class="mut">Score = average of the five answers × 10, with "Success" reversed (10 − answer), so higher means more workload. Physical demand is left out because it rarely applies to classwork.</p>')+'</details>';
+  if(tab==='bias')extra='<div class="calc noprint"><h3>Planted-error checks</h3><p class="mut" style="margin-top:4px">Use a new check for each unit. Present it as the AI’s answer, and keep the key to yourself.</p>'+
+    ((tr.probes||[]).map((p,i)=>'<div class="probe"><b>Check '+(i+1)+'</b><p>'+esc(p.problem)+'</p><p><i>AI answer:</i> '+esc(p.answer)+'</p><details><summary>Teacher key</summary><p>'+esc(p.error)+'</p></details><button class="ghost" style="min-height:32px;font-size:13px;padding:0 10px" data-pdel="'+i+'">Remove</button></div>').join('')||'<p class="mut">No checks yet.</p>')+
+    '<button id="draftPE">Draft a planted-error check with Claude</button></div>';
+  $('#dataBlk').innerHTML='<div class="tabs noprint" role="tablist">'+TABS.map(([k,l])=>'<button role="tab" class="'+(tab===k?'':'ghost')+'" aria-selected="'+(tab===k)+'" data-tab="'+k+'">'+l+'</button>').join('')+'</div>'+
+    '<p class="mut">'+intro+'</p>'+
+    '<div class="scroll"><table><thead><tr><th>ID</th><th>Section</th><th>Group</th>'+C.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+
+    tr.students.map((s,i)=>'<tr><td><b>'+esc(s.id)+'</b></td><td>'+esc(s.sec)+'</td><td>'+esc(glabel(tr,s.group))+'</td>'+C.map(c=>cell(s,i,c)).join('')+'</tr>').join('')+'</tbody></table></div>'+
+    '<details class="noprint" style="margin-top:14px"><summary><b>Paste from a spreadsheet</b></summary><p class="mut">One row per student: ID first, then '+C.map(c=>c[1]).join(', ')+'. Commas or tabs both work.'+(tab==='bias'?' Use caught/missed (or 1 = caught, 0 = missed).':'')+'</p><textarea id="csvIn" placeholder="S01, ..."></textarea><button class="ghost" id="csvGo" style="margin-top:8px">Apply</button> <span id="csvMsg" class="mut"></span></details>'+extra;
+}
+const tlxScore=()=>{const tr=getT(cur);if(tlxMode(tr)==='full'){const v=TLXF.map((_,i)=>+$('#cq'+i).value);return Math.round(mean(v))}const v=TLXQ.map((_,i)=>+$('#cq'+i).value);return Math.round((v[0]+v[1]+(10-v[2])+v[3]+v[4])/5*10)};
+function renderRes(){const tr=getT(cur);if(!tr)return;$('#res').innerHTML=card(tr,analyze(tr));if($('#stuBlk'))renderStu(tr)}
+let sf='2';
+function renderFid(tr){$('#fList').innerHTML=(tr.fidelity||[]).map((f,i)=>'<li>Week '+esc(f.week)+': <b>'+({mostly:'Mostly as planned',partly:'Partly',rarely:'Rarely'}[f.level]||esc(f.level))+'</b>'+(f.note?' · '+esc(f.note):'')+' <button class="ghost" style="min-height:32px;padding:0 10px;font-size:13px" data-fdel="'+i+'">Remove</button></li>').join('')||'<li class="mut">No check-ins yet.</li>'}
+let resT;
+$('#tbody').addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('cq')){$('#cOut').textContent=tlxScore();return}
+  if(t.id==='tlxV'){const tr=getT(cur);tr.tlxMode=t.value;if(!tr.demo)persist();renderData(tr);return}
+  if(t.id==='sfSel'){sf=t.value;renderStu(getT(cur));return}
+  if(t.dataset.f&&t.dataset.s!=null){const tr=getT(cur);const v=t.value.trim();tr.students[+t.dataset.s][t.dataset.f]=t.tagName==='SELECT'||v===''?v:+v;tr.explanation='';if(!tr.demo)dirty();clearTimeout(resT);resT=setTimeout(renderRes,250)}});
+$('#tbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const tr=getT(cur);
+  if(b.id==='tDel'){if(b.dataset.sure){trials=trials.filter(t=>t.id!==tr.id);persist();location.hash='trials'}else{b.dataset.sure=1;b.textContent='Click again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete'},3000)}}
+  if(b.id==='fAdd'){tr.fidelity=tr.fidelity||[];tr.fidelity.push({week:+$('#fW').value,level:$('#fL').value,note:$('#fN').value.trim()});$('#fN').value='';if(!tr.demo)persist();renderFid(tr);renderRes()}
+  if(b.dataset.fdel){tr.fidelity.splice(+b.dataset.fdel,1);if(!tr.demo)persist();renderFid(tr);renderRes()}
+  if(b.dataset.tab){tab=b.dataset.tab;renderData(tr);return}
+  if(b.id==='cGo'){const s=tr.students.find(x=>x.id===$('#cS').value);if(s){s[$('#cC').value]=tlxScore();if(!tr.demo)persist();$('#cMsg').textContent='Saved '+s.id+': '+tlxScore();const inp=document.querySelector('#dataBlk input[data-s="'+tr.students.indexOf(s)+'"][data-f="'+$('#cC').value+'"]');if(inp)inp.value=tlxScore();const sel=$('#cS');if(sel.selectedIndex<sel.options.length-1)sel.selectedIndex++;renderRes()}}
+  if(b.dataset.pdel){tr.probes.splice(+b.dataset.pdel,1);if(!tr.demo)persist();renderData(tr)}
+  if(b.id==='draftPE'){const p='I am a grade '+tr.grade+' '+tr.subject+' teacher measuring "automation bias": whether students notice when an AI gives a wrong answer. Write ONE short problem on this skill: "'+tr.skill+'", and an AI-style worked answer with 2-4 clear steps that contains exactly ONE realistic, plausible mistake (the kind a careless AI might make). The mistake should be catchable by a grade '+tr.grade+' student who checks the work. Do not hint at the mistake in the answer.\n\nReply with ONLY this JSON, no other text:\n{"problem":"...","answer":"the flawed AI-style worked answer","error":"which step is wrong, why, and the correct answer"}';
+    askClaude('Draft a planted-error check','',p,ans=>{const m=ans.match(/\{[\s\S]*\}/);if(!m)throw new Error('No JSON found. Paste Claude’s whole answer.');const j=JSON.parse(m[0]);if(!j.problem||!j.answer)throw new Error('The answer needs "problem" and "answer".');tr.probes=tr.probes||[];tr.probes.push({problem:String(j.problem),answer:String(j.answer),error:String(j.error||'')});if(!tr.demo)persist();renderData(tr)})}
+  if(b.id==='csvGo'){const C=tabCols(tr);let n=0,bad=0;const pe={caught:'caught',missed:'missed','1':'caught','0':'missed',yes:'caught',no:'missed'};$('#csvIn').value.split(/\r?\n/).forEach(line=>{const p=line.split(/[,\t;]/).map(x=>x.trim());if(!p[0])return;const s=tr.students.find(x=>x.id.toLowerCase()===p[0].toLowerCase());if(!s){bad++;return}C.forEach((c,i)=>{const v=p[i+1];if(v===undefined||v==='')return;if(tab==='bias'){const m=pe[v.toLowerCase()];if(m)s[c[0]]=m}else if(!isNaN(+v))s[c[0]]=+v});n++});if(!tr.demo)persist();renderData(tr);renderRes();$('#csvIn').closest('details').open=true;$('#csvMsg').textContent='Updated '+n+' student(s)'+(bad?', '+bad+' row(s) skipped (unknown ID or header)':'')+'.'}
+  if(b.id==='tCsv'){const C=[...cols(tr),...LOADF(tr),...BIASF(tr)];download((tr.tool+'-'+tr.skill).replace(/[^\w-]+/g,'_').slice(0,60)+'.csv',['id,section,group,'+C.map(c=>c[0]).join(',')].concat(tr.students.map(s=>[s.id,'"'+s.sec.replace(/"/g,'""')+'"',s.group].concat(C.map(c=>s[c[0]])).join(','))).join('\n'),'text/csv')}
+  if(b.id==='tPrint')window.print();
+  if(b.id==='tCopy'){const r=analyze(tr);if(!r)return;const txt=['MICRO-TRIAL EVIDENCE CARD',tr.tool+' '+(tr.version||'')+' · Grade '+tr.grade+' '+tr.subject+' · '+tr.skill,'Design: '+DES[tr.design].name+' · n='+r.q.n,'Verdict: '+r.verdict,'Chance it helped: '+pct(r.P.p),'Best estimate: '+fmt(r.P.m)+' points (90% range '+fmt(r.P.lo)+' to '+fmt(r.P.hi)+')','Confidence: '+r.conf+' ('+r.why.join('; ')+')',r.off?'Offloading flag: homework rose '+r.H.m.toFixed(1)+' pts vs AI-off quiz '+r.P.m.toFixed(1)+' pts':'','','STUDENT AGENCY',...AG.map(([k,name])=>{const a=agency(tr,r)[k];return name+': '+(a?a.lab+' ('+a.read+')':'not measured')}),'Students showing all three warning signs: '+stuFlags(tr).filter(x=>x.n===3).length,'',tr.explanation||plain(r,tr)].filter(Boolean).join('\n');navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy blocked'});setTimeout(()=>b.textContent='Copy as text',2000)}
+  if(b.id==='tExplain'){const r=analyze(tr);if(!r){b.textContent='Enter scores first';setTimeout(()=>b.textContent='Plain-language summary with Claude',2000);return}
+    const p='Explain this classroom experiment result to a busy K-12 teacher in exactly 3 short, plain sentences with no statistics jargon. Do not add, change, or round numbers differently. Be honest about uncertainty. Reply with only the 3 sentences.\n\nTool: '+tr.tool+'\nSkill: '+tr.skill+' (grade '+tr.grade+' '+tr.subject+')\nDesign: '+DES[tr.design].name+'\nStudents with complete scores: '+r.q.n+'\nOutcome: learning gains on quizzes taken WITHOUT AI\nBest estimate of the tool’s effect: '+fmt(r.P.m)+' points on a 0-100 scale\n90% plausible range: '+fmt(r.P.lo)+' to '+fmt(r.P.hi)+' points\nChance the effect is positive: '+pct(r.P.p)+'\nConfidence: '+r.conf+' because: '+r.why.join('; ')+(r.off?'\nWarning: homework scores rose '+r.H.m.toFixed(1)+' points with the tool, far more than AI-off quiz gains, suggesting students may be offloading thinking to the tool.':'')+
+      '\n\nStudent agency results:\n'+AG.map(([k,name,q])=>{const a=agency(tr,r)[k];return '- '+name+' ('+q+'): '+(a?a.lab+'. '+a.read:'not measured')}).join('\n')+
+      '\n\nUse the 3 sentences for: what happened to learning, what the agency results say about whether students stayed in charge, and what to do next.';
+    askClaude('Plain-language summary','',p,ans=>{const t=ans.trim();if(!t)throw new Error('Paste Claude’s answer first.');tr.explanation=t.slice(0,1200);if(!tr.demo)persist();renderRes()})}
+});
+
+/* ---------- evidence map ---------- */
+const TOOLS=[{n:'MathMentor',s:'Math',t:5,hw:12,l:31,m:.58},{n:'WriteWise',s:'English',t:.5,hw:14,l:24,m:.66},{n:'ReadAlong',s:'Reading',t:3,hw:4,l:52,m:.22},{n:'SciSpark',s:'Science',t:-.5,hw:3,l:76,m:.35},{n:'QuizForge',s:'Math',t:6.5,hw:7,l:55,m:.18}];
+const SAMPLE=(()=>{const r=rng(42),out=[],G=['3','4','6','7','8','10','11'];TOOLS.forEach(T=>{for(let i=0;i<6;i++){const n=18+Math.floor(r()*44),se=18/Math.sqrt(n)/1.4,est=T.t+gauss(r)*1.8+gauss(r)*se;out.push({tool:T.n,subject:T.s,grade:G[Math.floor(r()*G.length)],n,est,se,hw:est+T.hw-T.t+gauss(r)*se,loadT:clamp(T.l+gauss(r)*5),missT:Math.max(0,Math.min(1,T.m+gauss(r)*.07)),design:['crossover','random','switch'][i%3],label:'Sample classroom '+(i+1),src:'sample'})}});return out})();
+const myEvidence=()=>trials.map(t=>{const r=analyze(t);if(!r)return null;const A=agency(t,r);return{loadT:A.load?A.load.t:null,missT:A.bias?A.bias.t:null,tid:t.id,tool:t.tool,version:t.version,subject:t.subject,grade:t.grade,n:r.q.n,est:r.q.est,se:Math.max(r.q.se,.5),hw:r.H?r.H.m:null,design:t.design,label:'My trial · '+t.skill,src:'mine'}}).filter(Boolean);
+const chipFor=(k,v)=>{if(v==null)return '';if(k==='load'){v=Math.round(v);const st=v<30?'warn':v>70?'warn':'ok';return '<span class="chip '+st+'">Load '+Math.round(v)+(v<30?' · idle?':v>70?' · overloaded':' · healthy')+'</span>'}const st=v>=.5?'warn':v>=.25?'watch':'ok';return '<span class="chip '+st+'">'+Math.round(v*100)+'% missed planted error</span>'};
+function pool(L){const w=L.map(x=>1/x.se**2),sw=w.reduce((a,b)=>a+b,0),fe=L.reduce((s,x,i)=>s+w[i]*x.est,0)/sw,Q=L.reduce((s,x,i)=>s+w[i]*(x.est-fe)**2,0),k=L.length,C=sw-w.reduce((s,x)=>s+x*x,0)/sw,t2=k>1&&C>0?Math.max(0,(Q-(k-1))/C):0,w2=L.map(x=>1/(x.se**2+t2)),s2=w2.reduce((a,b)=>a+b,0),m=L.reduce((s,x,i)=>s+w2[i]*x.est,0)/s2,se=Math.sqrt(1/s2);return{m,se,lo:m-1.96*se,hi:m+1.96*se,k,p:Phi(m/se)}}
+const band=g=>{const n=g==='K'?0:+g;return n<=5?'e':n<=8?'m':'h'};
+let open=null;
+function renderMap(){
+  const all=[...SAMPLE,...myEvidence(),...imported.map(x=>({...x,src:'imported'}))];
+  const subs=[...new Set(all.map(x=>x.subject))].sort(),fs=$('#fS'),cv=fs.value;
+  fs.innerHTML='<option value="">All subjects</option>'+subs.map(s=>'<option'+(s===cv?' selected':'')+'>'+esc(s)+'</option>').join('');
+  const F=all.filter(x=>(!fs.value||x.subject===fs.value)&&(!$('#fG').value||band(String(x.grade))===$('#fG').value)&&($('#fSrc').value==='all'||x.src!=='sample'));
+  const by={};F.forEach(x=>{(by[x.tool]=by[x.tool]||[]).push(x)});
+  const rows=Object.entries(by).map(([tool,L])=>({tool,L,P:pool(L),hw:L.filter(x=>x.hw!=null)})).sort((a,b)=>b.P.m-a.P.m);
+  const ns=all.filter(x=>x.src==='sample').length,nm=all.filter(x=>x.src==='mine').length,ni=imported.length;
+  $('#mapNote').textContent='Showing '+F.length+' classroom result(s). Sample data ('+ns+' classrooms) uses fictional tools and simulated classes for demonstration. Your trials with results: '+nm+'. Imported: '+ni+'.';
+  $('#mapRows').innerHTML=rows.length?rows.map(r=>{const hm=r.hw.length?mean(r.hw.map(x=>x.hw))-mean(r.hw.map(x=>x.est)):0;
+    return '<div class="mrow" role="button" tabindex="0" aria-expanded="'+(open===r.tool)+'" data-tool="'+esc(r.tool)+'"><div><strong>'+esc(r.tool)+'</strong><small>'+r.P.k+' classroom'+(r.P.k>1?'s':'')+' · '+pct(r.P.p)+' chance it helps</small><div class="chips">'+(()=>{const lv=r.L.filter(x=>x.loadT!=null).map(x=>x.loadT),mv=r.L.filter(x=>x.missT!=null).map(x=>x.missT);return chipFor('load',lv.length?mean(lv):null)+chipFor('bias',mv.length?mean(mv):null)})()+'</div>'+(hm>=5?'<div class="flag">Possible offloading: homework up '+hm.toFixed(1)+' pts more than AI-off quizzes</div>':'')+'</div><div>'+ibar(r.P.lo,r.P.hi,r.P.m,15)+'<div class="ibl"><span>−15</span><span>no effect</span><span>+15</span></div></div><div class="v">'+fmt(r.P.m)+'<br><small style="font:400 13px Inter">'+fmt(r.P.lo)+' to '+fmt(r.P.hi)+' (95%)</small></div></div>'+
+    (open===r.tool?'<div class="forest">'+r.L.map(x=>'<div class="fr"><span>'+esc(x.label)+' · Gr '+esc(x.grade)+' · n='+esc(x.n)+'</span>'+ibar(x.est-1.96*x.se,x.est+1.96*x.se,x.est,15)+'<span>'+fmt(x.est)+'</span></div>').join('')+'</div>':'')}).join(''):'<p class="mut" style="padding:16px 0">No results match these filters yet.</p>';
+}
+['#fS','#fG','#fSrc'].forEach(s=>$(s).addEventListener('change',renderMap));
+const tog=e=>{const r=e.target.closest('.mrow');if(!r)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();open=open===r.dataset.tool?null:r.dataset.tool;renderMap();const n=document.querySelector('.mrow[data-tool="'+CSS.escape(open||r.dataset.tool)+'"]');n&&n.focus()};
+$('#mapRows').addEventListener('click',tog);$('#mapRows').addEventListener('keydown',tog);
+$('#expEv').addEventListener('click',()=>{const ev=myEvidence().map(({src,label,...x})=>({...x,label:'Shared trial · '+x.tool,shared:today()}));download('micro-trials-evidence-'+today()+'.json',JSON.stringify({app:'micro-trials',kind:'evidence',version:1,items:ev},null,1))});
+$('#impEv').addEventListener('change',async e=>{let n=0;for(const f of e.target.files){try{const j=JSON.parse(await f.text());(j.items||[]).forEach(x=>{if(x&&x.tool&&isFinite(+x.est)&&+x.se>0){imported.push({tool:String(x.tool).slice(0,60),version:String(x.version||'').slice(0,30),subject:String(x.subject||'Other').slice(0,40),grade:String(x.grade||''),n:+x.n||0,est:+x.est,se:+x.se,hw:x.hw==null?null:+x.hw,loadT:x.loadT==null||!isFinite(+x.loadT)?null:+x.loadT,missT:x.missT==null||!isFinite(+x.missT)?null:+x.missT,design:x.design,label:String(x.label||'Imported trial').slice(0,80)});n++}})}catch(err){}}persist();renderMap();$('#mapNote').textContent+=' Imported '+n+' new result(s).';e.target.value=''});
+$('#clrEv').addEventListener('click',()=>{imported=[];persist();renderMap()});
+
+/* ---------- calibration ---------- */
+$('#runCal').addEventListener('click',()=>{
+  const r=rng(99),N=3000,bins=Array.from({length:10},()=>({n:0,hit:0,p:0}));let cover=0;
+  for(let i=0;i<N;i++){const tru=gauss(r)*6,n=16+Math.floor(r()*48),d=[];for(let j=0;j<n;j++)d.push(tru+gauss(r)*18);const P=post(mean(d),Math.sqrt(vr(d)/n));const b=Math.min(9,Math.floor(P.p*10));bins[b].n++;bins[b].p+=P.p;if(tru>0)bins[b].hit++;if(tru>=P.lo&&tru<=P.hi)cover++}
+  $('#calOut').innerHTML='<p style="margin-top:16px">Each row groups simulated classrooms by the predicted chance the tool helped. The black line marks the prediction; the green bar is how often the tool really helped. Bars that reach the line mean the predictions are trustworthy.</p><div class="cal">'+
+  bins.map((b,i)=>b.n?'<div class="cr"><span>'+(i*10)+'–'+(i*10+10)+'%</span><div class="cb"><i style="width:'+(b.hit/b.n*100)+'%"></i><em style="left:'+(b.p/b.n*100)+'%"></em></div><span>'+Math.round(b.hit/b.n*100)+'% true · n='+b.n+'</span></div>':'').join('')+
+  '</div><p><b>90% plausible ranges contained the true effect '+(cover/N*100).toFixed(1)+'% of the time</b> (target: 90%). Simulation: true effects drawn from a normal distribution with SD 6 points, 16–63 students per class, student-level noise SD 18 points.</p>';
+});
+
+/* ---------- router ---------- */
+function route(){
+  let h=location.hash.slice(1)||'trials',v=h;
+  if(h.startsWith('t-')){cur=h.slice(2);v='trial'}
+  if(!['trials','new','trial','map','method'].includes(v))v='trials';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('.top nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  if(v==='trials')renderHome();if(v==='new')renderWizard();if(v==='trial')renderTrial();if(v==='map')renderMap();
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
